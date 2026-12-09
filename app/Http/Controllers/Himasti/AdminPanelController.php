@@ -112,7 +112,29 @@ class AdminPanelController extends Controller
             'konten_menunggu' => Berita::where('status', '!=', 'Terbit')->count(),
         ];
 
+        // Ringkasan khusus per peran (prototype Figma: dashboard berbeda untuk tiap peran)
+        $isKetuaDivisi = $akun->peran === 'Ketua Divisi';
+        if ($isKetuaDivisi) {
+            $summary['proker_berjalan'] = ProgramKerja::where('divisi_id', $akun->divisi_id)->where('status', 'Berjalan')->count();
+            $summary['konten_menunggu'] = Berita::where('divisi_id', $akun->divisi_id)->where('status', '!=', 'Terbit')->count();
+            $summary['pengurus_total'] = Pengurus::where('divisi_id', $akun->divisi_id)
+                ->when($periodeAktifDash, fn ($q) => $q->where('periode_id', $periodeAktifDash->id))->count();
+        }
+        $summary['akun_total'] = AkunPengurus::count();
+        $summary['akun_nonaktif'] = AkunPengurus::where('status', '!=', 'Aktif')->count();
+        $summary['peran_aktif'] = AkunPengurus::where('status', 'Aktif')->distinct()->count('peran');
+        $summary['perubahan_akun_30_hari'] = LogAktivitas::where('modul', 'Akun Pengurus')
+            ->where('waktu', '>=', Carbon::now()->subDays(30))->count();
+        $summary['log_hari_ini'] = LogAktivitas::whereDate('waktu', Carbon::today())->count();
+        $summary['situs_diubah_minggu_ini'] = LogAktivitas::whereIn('modul', ['Pengaturan Situs', 'Pengaturan Kontak & Media Sosial'])
+            ->where('waktu', '>=', Carbon::now()->subDays(7))->count();
+        $summary['periode_aktif_nama'] = $periodeAktifDash?->nama;
+        $summary['kandidat_total'] = Kandidat::count();
+        $summary['kandidat_belum_lengkap'] = Kandidat::where(fn ($q) => $q->whereNull('visi')->orWhere('visi', '')
+            ->orWhereNull('misi')->orWhere('misi', '')->orWhereNull('foto'))->count();
+
         $prokerPerDivisi = Divisi::when($periodeAktifDash, fn ($q) => $q->where('periode_id', $periodeAktifDash->id))
+            ->when($isKetuaDivisi, fn ($q) => $q->where('id', $akun->divisi_id))
             ->orderBy('id')
             ->get()
             ->map(function (Divisi $d) {
@@ -129,8 +151,9 @@ class AdminPanelController extends Controller
                 ];
             })->values();
 
-        $logTerbaru = $akun->bolehAkses('log_aktivitas')
-            ? LogAktivitas::with('akun')->orderByDesc('waktu')->limit(6)->get()->map(fn ($l) => [
+        // Prototype: tabel "Aktivitas Terbaru (Log)" hanya di dashboard Super Admin
+        $logTerbaru = $akun->peran === 'Super Admin'
+            ? LogAktivitas::with('akun')->orderByDesc('waktu')->limit(9)->get()->map(fn ($l) => [
                 'id' => $l->id,
                 'aktivitas' => $l->aktivitas,
                 'modul' => $l->modul,
@@ -144,6 +167,7 @@ class AdminPanelController extends Controller
             'lpjPerluTindakan' => $lpjPerluTindakan,
             'logTerbaru' => $logTerbaru,
             'prokerPerDivisi' => $prokerPerDivisi,
+            'divisiNama' => $isKetuaDivisi ? preg_replace('/^Divisi\s+/i', '', (string) $akun->divisi?->nama) : null,
         ]);
     }
 
@@ -1399,7 +1423,7 @@ class AdminPanelController extends Controller
     public function kerjaSama(Request $request)
     {
         $akun = $this->akun($request);
-        $canManageMitra = in_array($akun->peran, ['Super Admin', 'BPH'], true);
+        $canManageMitra = in_array($akun->peran, ['Super Admin', 'BPH', 'Bendahara'], true);
 
         return Inertia::render('himasti/Admin/KerjaSama', [
             'canManageMitra' => $canManageMitra,
@@ -1427,7 +1451,7 @@ class AdminPanelController extends Controller
     public function storeMitraPartner(Request $request)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH', 'Bendahara'], true), 403, 'Hanya Super Admin, BPH, dan Bendahara yang dapat mengelola logo mitra.');
 
         $data = $request->validate([
             'nama_instansi' => ['required', 'string', 'max:160'],
@@ -1454,7 +1478,7 @@ class AdminPanelController extends Controller
     public function updateMitraPartnerLogo(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH', 'Bendahara'], true), 403, 'Hanya Super Admin, BPH, dan Bendahara yang dapat mengelola logo mitra.');
 
         $request->validate([
             'logo' => ImageUploadService::imageRules(true, 2048),
@@ -1471,7 +1495,7 @@ class AdminPanelController extends Controller
     public function toggleMitraPartner(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH', 'Bendahara'], true), 403, 'Hanya Super Admin, BPH, dan Bendahara yang dapat mengelola logo mitra.');
 
         $mitra->update(['aktif' => ! $mitra->aktif]);
         $statusLabel = $mitra->aktif ? 'Ditampilkan' : 'Disembunyikan';
@@ -1483,7 +1507,7 @@ class AdminPanelController extends Controller
     public function deleteMitraPartner(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH', 'Bendahara'], true), 403, 'Hanya Super Admin, BPH, dan Bendahara yang dapat mengelola logo mitra.');
 
         $nama = $mitra->nama_instansi;
         $mitra->delete();

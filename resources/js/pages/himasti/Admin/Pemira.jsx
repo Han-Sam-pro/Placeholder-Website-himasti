@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 
 function PemiraBlock({ pm }) {
@@ -24,6 +25,7 @@ function PemiraBlock({ pm }) {
                         {pm.hasil_diumumkan ? "Hasil Diumumkan" : "Belum Diumumkan"}
                     </span>
                     {!pm.hasil_diumumkan && (
+                        <WriteOnly>
                         <button
                             type="button"
                             className="btn btn-primary btn-sm"
@@ -32,6 +34,7 @@ function PemiraBlock({ pm }) {
                         >
                             Umumkan Hasil Resmi
                         </button>
+                        </WriteOnly>
                     )}
                 </div>
             </div>
@@ -44,6 +47,7 @@ function PemiraBlock({ pm }) {
                 </div>
             )}
 
+            <WriteOnly>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -82,6 +86,7 @@ function PemiraBlock({ pm }) {
                 </div>
                 <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Tambah Kandidat</button>
             </form>
+            </WriteOnly>
         </div>
     );
 }
@@ -93,6 +98,7 @@ function KandidatCard({ k }) {
             <MediaImage src={k.image_url} alt={k.nama} label={`Kandidat #${k.nomor_urut}`} height={160} />
             <strong>#{k.nomor_urut} — {k.nama}</strong>
             <div className="muted text-sm">{k.visi}</div>
+            <WriteOnly>
             <div className="row">
                 <input
                     type="number"
@@ -109,6 +115,7 @@ function KandidatCard({ k }) {
                     Simpan Suara
                 </button>
             </div>
+            </WriteOnly>
         </div>
     );
 }
@@ -119,6 +126,7 @@ export default function Pemira({ pemiraList = [] }) {
     return (
         <AdminLayout title="Pemira" pageTitle="Kelola Pemilihan Raya (PEMIRA) HIMASTI">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -143,6 +151,7 @@ export default function Pemira({ pemiraList = [] }) {
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Jadwal Pemira</button>
                 </form>
+                </WriteOnly>
 
                 {pemiraList.map((pm) => <PemiraBlock key={pm.id} pm={pm} />)}
             </div>

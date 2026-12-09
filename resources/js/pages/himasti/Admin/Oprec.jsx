@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 function PendaftarOprecRow({ pf }) {
@@ -20,6 +21,7 @@ function PendaftarOprecRow({ pf }) {
             <td style={{ maxWidth: "300px" }}>{pf.alasan}</td>
             <td><span className={`badge ${generalStatusBadge(pf.status)}`}>{pf.status}</span></td>
             <td>
+                <WriteOnly>
                 <div className="row">
                     <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
                         <option value="Diproses">Diproses</option>
@@ -42,6 +44,7 @@ function PendaftarOprecRow({ pf }) {
                         Simpan
                     </button>
                 </div>
+                </WriteOnly>
             </td>
         </tr>
     );
@@ -57,6 +60,7 @@ export default function Oprec({ periodes = [], pendaftars = [] }) {
     return (
         <AdminLayout title="Open Recruitment" pageTitle="Kelola Periode & Seleksi Open Recruitment">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -81,6 +85,7 @@ export default function Oprec({ periodes = [], pendaftars = [] }) {
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Periode Oprec</button>
                 </form>
+                </WriteOnly>
 
                 <div className="card stack">
                     <h2>Daftar Periode Oprec</h2>

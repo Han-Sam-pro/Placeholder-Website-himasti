@@ -27,10 +27,24 @@ class EnsurePengurusAccess
             return redirect()->route('auth.session_expired');
         }
 
-        if ($modul !== null && ! $akun->bolehAkses($modul)) {
-            return Inertia::render('himasti/Auth/Forbidden', [
-                'pesan' => 'Peran Anda (' . $akun->peran . ') tidak memiliki hak akses ke modul ini.',
-            ])->toResponse($request)->setStatusCode(403);
+        if ($modul !== null) {
+            // Membaca (GET/HEAD): semua pengurus aktif boleh membuka halaman (Mode Hanya Lihat).
+            // Menulis (POST/PUT/PATCH/DELETE): hanya peran yang memiliki hak edit modul.
+            $bacaSaja = $request->isMethodSafe();
+            $boleh = $bacaSaja ? $akun->bolehLihat($modul) : $akun->bolehAkses($modul);
+
+            if (! $boleh) {
+                if (! $bacaSaja) {
+                    return back()->with('error', 'Mode Hanya Lihat: peran ' . $akun->peran . ' tidak dapat mengubah data pada modul ini.');
+                }
+
+                return Inertia::render('himasti/Auth/Forbidden', [
+                    'pesan' => 'Peran Anda (' . $akun->peran . ') tidak memiliki hak akses ke modul ini.',
+                ])->toResponse($request)->setStatusCode(403);
+            }
+
+            $request->attributes->set('pengurus_modul', $modul);
+            $request->attributes->set('pengurus_boleh_edit', $akun->bolehAkses($modul));
         }
 
         $request->attributes->set('pengurus', $akun);

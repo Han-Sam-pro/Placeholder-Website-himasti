@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly, useCanEdit } from "../../../himasti/lib/adminAccess";
 import { formatRupiah, generalStatusBadge } from "../../../himasti/lib/format";
 
 function PendingRow({ p }) {
+    const canEdit = useCanEdit();
     const [alasan, setAlasan] = useState("");
     return (
         <div className="card stack" style={{ background: "var(--surface)", gap: "12px" }}>
@@ -14,12 +16,13 @@ function PendingRow({ p }) {
                         Event: <strong>{p.event_judul}</strong> &middot; Biaya: <strong>{formatRupiah(p.event_biaya)}</strong>
                     </div>
                 </div>
-                {p.bukti_url && (
+                {p.bukti_url && canEdit && (
                     <a href={p.bukti_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
                         Lihat Bukti Bayar
                     </a>
                 )}
             </div>
+            <WriteOnly>
             <div className="row">
                 <button
                     type="button"
@@ -43,6 +46,7 @@ function PendingRow({ p }) {
                     Tolak
                 </button>
             </div>
+            </WriteOnly>
         </div>
     );
 }

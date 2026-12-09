@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import { ExternalLink } from "lucide-react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly, useCanEdit } from "../../../himasti/lib/adminAccess";
 import { Pagination } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 function PrestasiPendingRow({ pr }) {
+    const canEdit = useCanEdit();
     const [alasan, setAlasan] = useState("");
     const [linkBukti, setLinkBukti] = useState(pr.link_bukti || "");
 
@@ -19,7 +21,7 @@ function PrestasiPendingRow({ pr }) {
                     </div>
                 </div>
                 <div className="row">
-                    {pr.bukti_url && (
+                    {pr.bukti_url && canEdit && (
                         <a href={pr.bukti_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
                             Lihat Berkas Bukti
                         </a>
@@ -32,6 +34,7 @@ function PrestasiPendingRow({ pr }) {
                 </div>
             </div>
 
+            <WriteOnly>
             <div className="grid-2">
                 <div className="field">
                     <label>Link Bukti Publik (Opsional — tampil di halaman Prestasi publik)</label>
@@ -52,7 +55,9 @@ function PrestasiPendingRow({ pr }) {
                     />
                 </div>
             </div>
+            </WriteOnly>
 
+            <WriteOnly>
             <div className="row">
                 <button
                     type="button"
@@ -69,6 +74,7 @@ function PrestasiPendingRow({ pr }) {
                     Tolak
                 </button>
             </div>
+            </WriteOnly>
         </div>
     );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 function BankSoalRow({ b }) {
@@ -14,6 +15,7 @@ function BankSoalRow({ b }) {
             <td><span className={`badge ${generalStatusBadge(b.status)}`}>{b.status}</span></td>
             <td><a href={b.download_url} className="btn btn-outline btn-sm">Unduh PDF</a></td>
             <td>
+                <WriteOnly>
                 <div className="row">
                     <button
                         type="button"
@@ -37,6 +39,7 @@ function BankSoalRow({ b }) {
                         Tolak
                     </button>
                 </div>
+                </WriteOnly>
             </td>
         </tr>
     );
@@ -62,6 +65,7 @@ function TutorCard({ t, anggotas }) {
                 <span className={`badge ${generalStatusBadge(t.status)}`}>{t.status}</span>
             </div>
 
+            <WriteOnly>
             <div className="grid-4">
                 <div className="field">
                     <label>Status</label>
@@ -89,7 +93,9 @@ function TutorCard({ t, anggotas }) {
                     <input type="text" placeholder="GD 512 / Zoom" value={tempat} onChange={(e) => setTempat(e.target.value)} />
                 </div>
             </div>
+            </WriteOnly>
 
+            <WriteOnly>
             <div className="row">
                 <input
                     type="text"
@@ -114,8 +120,10 @@ function TutorCard({ t, anggotas }) {
                     Simpan Proses Tutor
                 </button>
             </div>
+            </WriteOnly>
 
             {t.boleh_pengumuman && (
+                <WriteOnly>
                 <div className="row" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
                     <input
                         type="text"
@@ -132,6 +140,7 @@ function TutorCard({ t, anggotas }) {
                         Terbitkan Pengumuman
                     </button>
                 </div>
+                </WriteOnly>
             )}
         </div>
     );
@@ -193,6 +202,7 @@ export default function Akademik({ tab = "bank-soal", bankSoals = [], tutors = [
 
                 {activeTab === "kalender" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -231,6 +241,7 @@ export default function Akademik({ tab = "bank-soal", bankSoals = [], tutors = [
                             </div>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Tambah Agenda</button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card table-wrap">
                             <table>
@@ -249,6 +260,7 @@ export default function Akademik({ tab = "bank-soal", bankSoals = [], tutors = [
                                             <td><span className="badge badge-info">{a.jenis}</span></td>
                                             <td className="muted">{a.tanggal_mulai} – {a.tanggal_selesai}</td>
                                             <td>
+                                                <WriteOnly>
                                                 <button
                                                     type="button"
                                                     className="btn btn-danger btn-sm"
@@ -256,6 +268,7 @@ export default function Akademik({ tab = "bank-soal", bankSoals = [], tutors = [
                                                 >
                                                     Hapus
                                                 </button>
+                                                </WriteOnly>
                                             </td>
                                         </tr>
                                     ))}

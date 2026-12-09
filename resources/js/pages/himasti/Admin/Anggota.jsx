@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { anggotaStatusBadge } from "../../../himasti/lib/format";
 
 export default function Anggota({
@@ -105,6 +106,7 @@ export default function Anggota({
                 </div>
 
                 {editing && (
+                    <WriteOnly>
                     <form onSubmit={submitEdit} className="card stack" style={{ borderColor: "var(--primary)", background: "var(--accent-soft)" }}>
                         <div className="row-between">
                             <h2>Edit Anggota: {editing.nama} ({editing.nim})</h2>
@@ -149,8 +151,10 @@ export default function Anggota({
                             Simpan Perubahan Anggota
                         </button>
                     </form>
+                    </WriteOnly>
                 )}
 
+                <WriteOnly>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -207,6 +211,7 @@ export default function Anggota({
                         Tambah Anggota
                     </button>
                 </form>
+                </WriteOnly>
 
                 <div className="card stack">
                     <form onSubmit={applyFilter} className="grid-4" style={{ alignItems: "end" }}>
@@ -246,6 +251,7 @@ export default function Anggota({
                     </form>
 
                     {selectedIds.length > 0 && (
+                        <WriteOnly>
                         <form onSubmit={submitBulk} className="alert alert-info row-between" style={{ marginBottom: 0 }}>
                             <strong>{selectedIds.length} anggota dipilih untuk ubah status massal:</strong>
                             <div className="row">
@@ -259,12 +265,14 @@ export default function Anggota({
                                 <button type="submit" className="btn btn-primary btn-sm">Terapkan Massal</button>
                             </div>
                         </form>
+                        </WriteOnly>
                     )}
 
                     <div className="table-wrap">
                         <table>
                             <thead>
                                 <tr>
+                                    <WriteOnly>
                                     <th style={{ width: "42px" }}>
                                         <input
                                             type="checkbox"
@@ -273,6 +281,7 @@ export default function Anggota({
                                             aria-label="Pilih semua anggota"
                                         />
                                     </th>
+                                    </WriteOnly>
                                     <th>NIM &amp; Nama</th>
                                     <th>Kelas / Angkatan</th>
                                     <th>Status</th>
@@ -282,6 +291,7 @@ export default function Anggota({
                             <tbody>
                                 {anggotas.map((a) => (
                                     <tr key={a.id}>
+                                        <WriteOnly>
                                         <td>
                                             <input
                                                 type="checkbox"
@@ -290,6 +300,7 @@ export default function Anggota({
                                                 aria-label={`Pilih ${a.nama}`}
                                             />
                                         </td>
+                                        </WriteOnly>
                                         <td>
                                             <strong>{a.nama}</strong>
                                             <div className="muted text-sm">{a.nim} &middot; {a.email}</div>
@@ -302,9 +313,11 @@ export default function Anggota({
                                             <span className={`badge ${anggotaStatusBadge(a.status)}`}>{a.status}</span>
                                         </td>
                                         <td>
+                                            <WriteOnly>
                                             <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>
                                                 Edit / Ubah Status
                                             </button>
+                                            </WriteOnly>
                                         </td>
                                     </tr>
                                 ))}

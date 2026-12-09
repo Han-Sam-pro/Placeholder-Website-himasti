@@ -1,6 +1,7 @@
 import React from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin = false }) {
@@ -15,6 +16,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
     return (
         <AdminLayout title="Akun Pengurus" pageTitle="Kelola Akun Pengurus & Hak Akses">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -65,6 +67,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Buat Akun Pengurus</button>
                 </form>
+                </WriteOnly>
 
                 <div className="card table-wrap">
                     <table>
@@ -93,6 +96,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                                         ) : a.locked_superadmin ? (
                                             <span className="muted text-sm">Dilindungi</span>
                                         ) : (
+                                            <WriteOnly>
                                             <button
                                                 type="button"
                                                 className="btn btn-outline btn-sm"
@@ -100,6 +104,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                                             >
                                                 {a.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}
                                             </button>
+                                            </WriteOnly>
                                         )}
                                     </td>
                                 </tr>

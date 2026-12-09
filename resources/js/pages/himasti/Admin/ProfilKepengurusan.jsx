@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly, useCanEdit } from "../../../himasti/lib/adminAccess";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 
 export default function ProfilKepengurusan({
@@ -12,6 +13,7 @@ export default function ProfilKepengurusan({
     pengurusList = [],
     banners = [],
 }) {
+    const canEdit = useCanEdit();
     const [activeTab, setActiveTab] = useState(tab);
     const activeDivisis = divisis.filter((d) => d.periode_aktif);
 
@@ -87,24 +89,27 @@ export default function ProfilKepengurusan({
                         <h2>Profil, Visi &amp; Misi HIMASTI</h2>
                         <div className="field">
                             <label>Profil / Tentang HIMASTI</label>
-                            <textarea rows={5} required value={pForm.data.tentang} onChange={(e) => pForm.setData("tentang", e.target.value)} />
+                            <textarea rows={5} required disabled={!canEdit} value={pForm.data.tentang} onChange={(e) => pForm.setData("tentang", e.target.value)} />
                         </div>
                         <div className="field">
                             <label>Visi</label>
-                            <textarea rows={3} required value={pForm.data.visi} onChange={(e) => pForm.setData("visi", e.target.value)} />
+                            <textarea rows={3} required disabled={!canEdit} value={pForm.data.visi} onChange={(e) => pForm.setData("visi", e.target.value)} />
                         </div>
                         <div className="field">
                             <label>Misi</label>
-                            <textarea rows={5} required value={pForm.data.misi} onChange={(e) => pForm.setData("misi", e.target.value)} />
+                            <textarea rows={5} required disabled={!canEdit} value={pForm.data.misi} onChange={(e) => pForm.setData("misi", e.target.value)} />
                         </div>
+                        <WriteOnly>
                         <button type="submit" className="btn btn-primary" disabled={pForm.processing} style={{ alignSelf: "flex-start" }}>
                             Simpan Profil Organisasi
                         </button>
+                        </WriteOnly>
                     </form>
                 )}
 
                 {activeTab === "periode" && (
                     <div className="grid-2" style={{ alignItems: "start" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -135,6 +140,7 @@ export default function ProfilKepengurusan({
                                 Simpan Periode
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card stack">
                             <h2>Daftar Periode &amp; Arsip</h2>
@@ -160,6 +166,7 @@ export default function ProfilKepengurusan({
                                                 </td>
                                                 <td>
                                                     {!p.aktif && (
+                                                        <WriteOnly>
                                                         <button
                                                             type="button"
                                                             className="btn btn-outline btn-sm"
@@ -167,6 +174,7 @@ export default function ProfilKepengurusan({
                                                         >
                                                             Aktifkan
                                                         </button>
+                                                        </WriteOnly>
                                                     )}
                                                 </td>
                                             </tr>
@@ -180,6 +188,7 @@ export default function ProfilKepengurusan({
 
                 {activeTab === "divisi" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -223,6 +232,7 @@ export default function ProfilKepengurusan({
                                 Tambah Divisi
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="grid-3">
                             {divisis.map((d) => (
@@ -237,6 +247,7 @@ export default function ProfilKepengurusan({
                                         <p className="muted text-sm">{d.deskripsi || "-"}</p>
                                     </div>
                                     {d.periode_aktif && (
+                                        <WriteOnly>
                                         <div className="row-between" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
                                             <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                 Ganti Foto
@@ -255,6 +266,7 @@ export default function ProfilKepengurusan({
                                                 Hapus
                                             </button>
                                         </div>
+                                        </WriteOnly>
                                     )}
                                 </div>
                             ))}
@@ -264,6 +276,7 @@ export default function ProfilKepengurusan({
 
                 {activeTab === "pengurus" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -308,6 +321,7 @@ export default function ProfilKepengurusan({
                                 Tambah Pengurus
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card table-wrap">
                             <table>
@@ -335,6 +349,7 @@ export default function ProfilKepengurusan({
                                             </td>
                                             <td>
                                                 {pg.periode_aktif ? (
+                                                    <WriteOnly>
                                                     <div className="row">
                                                         <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                             Ganti Foto
@@ -353,6 +368,7 @@ export default function ProfilKepengurusan({
                                                             Hapus
                                                         </button>
                                                     </div>
+                                                    </WriteOnly>
                                                 ) : (
                                                     <span className="muted text-sm">Arsip</span>
                                                 )}
@@ -367,6 +383,7 @@ export default function ProfilKepengurusan({
 
                 {activeTab === "banner" && (
                     <div className="grid-2" style={{ alignItems: "start" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -410,6 +427,7 @@ export default function ProfilKepengurusan({
                                 Simpan Banner
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card stack">
                             <h2>Daftar Banner Terjadwal</h2>
@@ -421,6 +439,7 @@ export default function ProfilKepengurusan({
                                         <MediaImage src={b.image_url} alt={b.judul} label={b.judul} height={150} />
                                         <strong>{b.judul}</strong>
                                         <div className="muted text-sm">{b.tampil_mulai} s.d. {b.tampil_sampai} {b.tautan ? `· ${b.tautan}` : ""}</div>
+                                        <WriteOnly>
                                         <div className="row">
                                             <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                 Ganti Gambar
@@ -439,6 +458,7 @@ export default function ProfilKepengurusan({
                                                 Hapus
                                             </button>
                                         </div>
+                                        </WriteOnly>
                                     </div>
                                 ))
                             )}

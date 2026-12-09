@@ -2,11 +2,13 @@ import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import { ArrowLeft } from "lucide-react";
 import { FlashAlert } from "../components/SharedUI";
+import { useCanEdit } from "../lib/adminAccess";
 
 /**
  * Struktur menu Sidebar Panel Pengurus persis Figma.
- * Setiap item menggabungkan modul-modul yang sudah ada (subs) — hak akses (RBAC) tetap
- * ditentukan oleh `allowed_modules`; item hanya tampil bila minimal satu modul diizinkan.
+ * Prototype Figma: setiap peran melihat menu yang sama. Modul yang tidak dapat diedit
+ * peran tersebut tetap dapat dibuka dalam Mode Hanya Lihat (`viewable_modules`),
+ * sedangkan hak edit ditentukan `allowed_modules` dan ditegakkan di server.
  */
 const MENU_GROUPS = [
     {
@@ -79,7 +81,8 @@ const MENU_GROUPS = [
 export default function AdminLayout({ title, pageTitle, children }) {
     const { url, props } = usePage();
     const { currentPengurus } = props;
-    const allowed = new Set(currentPengurus?.allowed_modules || []);
+    const allowed = new Set(currentPengurus?.viewable_modules || currentPengurus?.allowed_modules || []);
+    const canEdit = useCanEdit();
     const [keyword, setKeyword] = useState("");
 
     const isActivePath = (path) => url === path || url.startsWith(path + "/") || url.startsWith(path + "?");
@@ -211,6 +214,15 @@ export default function AdminLayout({ title, pageTitle, children }) {
                             )}
                         </div>
                         <div className="adm-head-actions">
+                            {currentPengurus && (
+                                <div className={`adm-role-chip ${canEdit ? "" : "is-view"}`} aria-live="polite">
+                                    <span className="adm-role-chip-dot" aria-hidden="true" />
+                                    <span>
+                                        Masuk sebagai {currentPengurus.peran}
+                                        <small>{canEdit ? "Mode Edit" : "Mode Hanya Lihat"}</small>
+                                    </span>
+                                </div>
+                            )}
                             <button type="button" className="adm-back-btn" onClick={handleBack}>
                                 <ArrowLeft size={14} /> Kembali
                             </button>

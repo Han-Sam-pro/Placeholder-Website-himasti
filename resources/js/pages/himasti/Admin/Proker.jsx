@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
@@ -45,6 +46,7 @@ function ProkerCard({ pk, canReview }) {
                     </div>
                 </div>
 
+                <WriteOnly>
                 <div className="row">
                     <select
                         value={status}
@@ -83,6 +85,7 @@ function ProkerCard({ pk, canReview }) {
                         Hapus
                     </button>
                 </div>
+                </WriteOnly>
             </div>
 
             {pk.catatan_tinjauan && (
@@ -106,6 +109,7 @@ function ProkerCard({ pk, canReview }) {
                             <span className="badge badge-warn">LPJ belum diunggah</span>
                         )}
                     </div>
+                    <WriteOnly>
                     <div className="row">
                         <select value={jenisDoc} onChange={(e) => setJenisDoc(e.target.value)} style={{ padding: "8px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
                             <option value="proposal">Proposal</option>
@@ -114,9 +118,11 @@ function ProkerCard({ pk, canReview }) {
                         <input type="file" accept=".pdf" required onChange={(e) => setDocFile(e.target.files[0])} />
                         <button type="submit" className="btn btn-primary btn-sm">Unggah PDF</button>
                     </div>
+                    </WriteOnly>
                 </form>
 
                 {canReview && (
+                    <WriteOnly>
                     <form onSubmit={tinjau} className="stack" style={{ gap: "10px" }}>
                         <strong>Tinjauan BPH</strong>
                         <div className="row">
@@ -134,6 +140,7 @@ function ProkerCard({ pk, canReview }) {
                             <button type="submit" className="btn btn-primary btn-sm">Simpan Tinjauan</button>
                         </div>
                     </form>
+                    </WriteOnly>
                 )}
             </div>
         </div>
@@ -163,6 +170,7 @@ export default function Proker({ prokers = [], divisiList = [], canReview = fals
     return (
         <AdminLayout title="Program Kerja" pageTitle="Kelola Program Kerja, Proposal & LPJ">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form onSubmit={submit} className="card stack">
                     <h2>Tambah Program Kerja Baru</h2>
                     <div className="grid-3">
@@ -212,6 +220,7 @@ export default function Proker({ prokers = [], divisiList = [], canReview = fals
                         Simpan Program Kerja
                     </button>
                 </form>
+                </WriteOnly>
 
                 {prokers.length === 0 ? (
                     <div className="card empty">Belum ada program kerja tercatat.</div>

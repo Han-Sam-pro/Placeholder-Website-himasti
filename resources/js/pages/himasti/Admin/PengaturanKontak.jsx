@@ -1,6 +1,7 @@
 import React from "react";
 import { useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly, useCanEdit } from "../../../himasti/lib/adminAccess";
 
 export default function PengaturanKontak({ fields = {}, values = {} }) {
     const initial = {};
@@ -8,6 +9,7 @@ export default function PengaturanKontak({ fields = {}, values = {} }) {
         initial[key] = values[key] || "";
     });
 
+    const canEdit = useCanEdit();
     const form = useForm(initial);
 
     const submit = (e) => {
@@ -28,6 +30,7 @@ export default function PengaturanKontak({ fields = {}, values = {} }) {
                         <label htmlFor={key}>{meta.label}</label>
                         <input
                             id={key}
+                            disabled={!canEdit}
                             type={meta.type === "email" ? "email" : meta.type === "url" ? "url" : "text"}
                             placeholder={meta.placeholder || ""}
                             value={form.data[key] || ""}
@@ -37,9 +40,11 @@ export default function PengaturanKontak({ fields = {}, values = {} }) {
                     </div>
                 ))}
 
-                <button type="submit" className="btn btn-primary" disabled={form.processing} style={{ alignSelf: "flex-start" }}>
-                    {form.processing ? "Menyimpan..." : "Simpan Pengaturan Kontak"}
-                </button>
+                <WriteOnly>
+                    <button type="submit" className="btn btn-primary" disabled={form.processing} style={{ alignSelf: "flex-start" }}>
+                        {form.processing ? "Menyimpan..." : "Simpan Pengaturan Kontak"}
+                    </button>
+                </WriteOnly>
             </form>
         </AdminLayout>
     );

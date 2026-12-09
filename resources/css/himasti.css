@@ -4316,6 +4316,18 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 }
 .adm-search::placeholder { color: #94A3B8; }
 .adm-search:focus { border-color: #3B6EF6; box-shadow: 0 0 0 3px rgba(59, 110, 246, 0.14); }
+/* Chip peran aktif (Figma: "Masuk sebagai [peran] · Mode Edit / Mode Hanya Lihat") */
+.adm-role-chip {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 14px 7px 9px; border-radius: 12px;
+    background: #DCFCE7; border: 1px solid #86EFAC; color: #14532D;
+    font-size: 12.5px; font-weight: 700; line-height: 1.2;
+}
+.adm-role-chip small { display: block; font-size: 11.5px; font-weight: 600; color: #166534; }
+.adm-role-chip-dot {
+    width: 24px; height: 24px; border-radius: 999px; flex: none;
+    background: #15803D radial-gradient(circle at 50% 38%, #DCFCE7 0 4px, transparent 4.5px);
+}
 .adm-content { padding: 20px 30px 48px; width: 100%; max-width: 1280px; }
 
 .adm-kpi-grid {
@@ -4412,3 +4424,8 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   .adm-head, .adm-content { padding-left: 16px; padding-right: 16px; }
   .adm-action-row { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* Tombol Kembali di halaman Login (prototype Figma) */
+.figma-login-right { position: relative; }
+.figma-login-back { position: absolute; top: 32px; left: 48px; }
+@media (max-width: 900px) { .figma-login-right { flex-direction: column; } .figma-login-back { position: static; align-self: flex-start; margin-bottom: 16px; } }

@@ -48,8 +48,17 @@ class AkunPengurus extends Model
             && (bool) $this->divisi->pengelola_akademik;
     }
 
+    /** Seluruh modul Panel Pengurus (urutan = urutan menu Figma). */
+    public const MODUL = [
+        'dashboard', 'profil_kepengurusan', 'anggota', 'proker', 'event',
+        'verifikasi_bayar', 'berita_galeri', 'oprec', 'merchandise', 'akademik',
+        'prestasi', 'kerja_sama', 'keuangan', 'pemira', 'aspirasi',
+        'akun_pengurus', 'pengaturan_kontak', 'pengaturan_situs', 'log_aktivitas',
+    ];
+
     /**
-     * Matriks RBAC Resmi SRS Tabel 5 & BR-04 / BR-08
+     * Hak MENGUBAH data (Create/Update/Delete) per modul — sesuai prototype Figma
+     * "VIEW ADMIN per peran". Super Admin dapat mengedit semua modul.
      */
     public function bolehAkses(string $modul): bool
     {
@@ -71,15 +80,26 @@ class AkunPengurus extends Model
         };
     }
 
+    /**
+     * Hak MELIHAT halaman modul. Sesuai prototype Figma, setiap pengurus aktif dapat
+     * membuka semua halaman admin; modul yang tidak dapat diedit tampil dalam
+     * Mode Hanya Lihat (tombol tulis disembunyikan dan ditolak di server).
+     */
+    public function bolehLihat(string $modul): bool
+    {
+        return $this->status === 'Aktif' && in_array($modul, self::MODUL, true);
+    }
+
+    /** Modul yang boleh DIEDIT oleh peran ini. */
     public function allowedModules(): array
     {
-        $all = [
-            'dashboard', 'profil_kepengurusan', 'anggota', 'proker', 'event',
-            'verifikasi_bayar', 'berita_galeri', 'oprec', 'merchandise', 'akademik',
-            'prestasi', 'kerja_sama', 'keuangan', 'pemira', 'aspirasi',
-            'akun_pengurus', 'pengaturan_kontak', 'pengaturan_situs', 'log_aktivitas',
-        ];
-        return array_values(array_filter($all, fn (string $m) => $this->bolehAkses($m)));
+        return array_values(array_filter(self::MODUL, fn (string $m) => $this->bolehAkses($m)));
+    }
+
+    /** Modul yang boleh DIBUKA (lihat) oleh peran ini. */
+    public function viewableModules(): array
+    {
+        return array_values(array_filter(self::MODUL, fn (string $m) => $this->bolehLihat($m)));
     }
 
     public function catatLog(string $modul, string $aktivitas, ?string $keterangan = null): void
