@@ -2,6 +2,7 @@ import React from "react";
 import { router, useForm } from "@inertiajs/react";
 import { Download } from "lucide-react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
@@ -34,6 +35,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
     return (
         <AdminLayout title="Event & Pendaftar" pageTitle="Kelola Event HIMASTI & Daftar Peserta">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form onSubmit={submit} className="card stack">
                     <h2>Buat Event Baru</h2>
                     <div className="grid-3">
@@ -108,6 +110,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                         Simpan Event
                     </button>
                 </form>
+                </WriteOnly>
 
                 <div className="card stack">
                     <h2>Daftar Event ({events.length})</h2>
@@ -147,6 +150,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                 >
                                                     Pendaftar
                                                 </button>
+                                                <WriteOnly>
                                                 <button
                                                     type="button"
                                                     className="btn btn-outline btn-sm"
@@ -154,6 +158,8 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                 >
                                                     {ev.pendaftaran_dibuka ? "Tutup" : "Buka"}
                                                 </button>
+                                                </WriteOnly>
+                                                <WriteOnly>
                                                 <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                     Ganti Poster
                                                     <input
@@ -166,6 +172,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                         }
                                                     />
                                                 </label>
+                                                </WriteOnly>
                                             </div>
                                         </td>
                                     </tr>
@@ -209,6 +216,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                 <td><span className={`badge ${generalStatusBadge(p.status)}`}>{p.status}</span></td>
                                                 <td>
                                                     {p.status !== "Dibatalkan" && (
+                                                        <WriteOnly>
                                                         <button
                                                             type="button"
                                                             className="btn btn-danger btn-sm"
@@ -216,6 +224,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                         >
                                                             Batalkan
                                                         </button>
+                                                        </WriteOnly>
                                                     )}
                                                 </td>
                                             </tr>

@@ -1,6 +1,7 @@
 import React from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { formatRupiah, generalStatusBadge } from "../../../himasti/lib/format";
 
 export default function Merchandise({ produks = [], waStore = "" }) {
@@ -26,6 +27,7 @@ export default function Merchandise({ produks = [], waStore = "" }) {
     return (
         <AdminLayout title="Merchandise Store" pageTitle="Kelola Katalog HIMASTI Store & WhatsApp Penjual">
             <div className="stack" style={{ gap: "24px" }}>
+                <WriteOnly>
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -40,7 +42,9 @@ export default function Merchandise({ produks = [], waStore = "" }) {
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm">Simpan Nomor WA</button>
                 </form>
+                </WriteOnly>
 
+                <WriteOnly>
                 <form onSubmit={submitProduk} className="card stack">
                     <h2>Tambah Produk Merchandise</h2>
                     <div className="grid-4">
@@ -82,6 +86,7 @@ export default function Merchandise({ produks = [], waStore = "" }) {
                         Simpan Produk
                     </button>
                 </form>
+                </WriteOnly>
 
                 <div className="grid-3">
                     {produks.map((p) => (
@@ -105,6 +110,7 @@ export default function Merchandise({ produks = [], waStore = "" }) {
                                 <strong style={{ fontSize: "20px", color: "var(--primary)" }}>{formatRupiah(p.harga)}</strong>
                                 {p.varian && <div className="muted text-sm">{p.varian}</div>}
                             </div>
+                            <WriteOnly>
                             <div className="row" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
                                 <button
                                     type="button"
@@ -133,6 +139,7 @@ export default function Merchandise({ produks = [], waStore = "" }) {
                                     Hapus
                                 </button>
                             </div>
+                            </WriteOnly>
                         </div>
                     ))}
                 </div>

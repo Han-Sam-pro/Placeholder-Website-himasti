@@ -1,60 +1,70 @@
 import React, { useState } from "react";
-import { ZoomIn } from "lucide-react";
+import { Link } from "@inertiajs/react";
 import PublicLayout from "../../../himasti/layouts/PublicLayout";
-import { Lightbox, MediaImage, PageBanner } from "../../../himasti/components/SharedUI";
+import { Lightbox } from "../../../himasti/components/SharedUI";
+import { FigmaDetailBanner, FigmaDetailSection, FigmaPhotoBox } from "../../../himasti/components/FigmaDetail";
 
+/** Detail Galeri Kegiatan persis prototype Figma (galeri-detail.html). */
 export default function GaleriDetail({ album }) {
     const [lightboxIdx, setLightboxIdx] = useState(null);
-    const photos = (album.foto || []).filter((f) => Boolean(f.image_url));
+    const fotos = album.foto || [];
+    const photos = fotos.filter((f) => Boolean(f.image_url));
 
     return (
         <PublicLayout title={album.judul}>
-            <PageBanner
-                backHref="/galeri"
-                backLabel="Kembali ke Galeri"
-                eyebrow={album.divisi_nama || "Album Galeri"}
-                title={album.judul}
-                subtitle={`Tanggal kegiatan: ${album.tanggal_kegiatan} · ${album.foto?.length || 0} foto (klik foto untuk memperbesar)`}
+            <FigmaDetailBanner
+                gradientId="galeriDetWave"
+                crumbs={[{ label: "Beranda", href: "/" }, { label: "Kabar", href: "/berita" }, { label: "Detail Galeri" }]}
+                title="Galeri Kegiatan"
+                subtitle="Dokumentasi foto kegiatan."
+                action={
+                    <Link href="/galeri" className="figma-prestasi-cta">
+                        Kembali ke Galeri
+                    </Link>
+                }
             />
 
-            <section className="section">
-                <div className="container">
-                    {!album.foto?.length ? (
-                        <div className="card empty">Belum ada foto dalam album ini.</div>
+            <FigmaDetailSection>
+                <div className="figma-akd-detail-card">
+                    <div className="figma-akd-detail-head-meta">
+                        <span className="figma-kabar-cat-pill">Dokumentasi</span>
+                        <span>{album.tanggal_kegiatan}</span>
+                        {album.divisi_nama && <span>&middot; {album.divisi_nama}</span>}
+                    </div>
+
+                    <h2>{album.judul}</h2>
+
+                    {fotos.length === 0 ? (
+                        <div className="empty">Belum ada foto dalam album ini.</div>
                     ) : (
-                        <div className="grid-3">
-                            {album.foto.map((f, idx) => {
-                                const playableIdx = photos.findIndex((p) => p.id === f.id);
+                        <div className="figma-galeri-detail-grid">
+                            {fotos.map((f) => {
+                                const idx = photos.findIndex((p) => p.id === f.id);
                                 return (
-                                    <div key={f.id} className="card stack" style={{ gap: "10px", padding: "14px" }}>
-                                        <div style={{ position: "relative" }}>
-                                            <MediaImage
-                                                src={f.image_url}
-                                                alt={f.keterangan || album.judul}
-                                                label="Dokumentasi"
-                                                height={230}
-                                                onClick={() => playableIdx >= 0 && setLightboxIdx(playableIdx)}
-                                            />
-                                            {playableIdx >= 0 && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setLightboxIdx(playableIdx)}
-                                                    className="btn btn-primary btn-sm"
-                                                    style={{ position: "absolute", right: "10px", bottom: "10px", padding: "6px 12px" }}
-                                                    aria-label="Perbesar foto"
-                                                >
-                                                    <ZoomIn size={16} /> Perbesar
-                                                </button>
-                                            )}
-                                        </div>
-                                        {f.keterangan && <p className="muted text-sm">{f.keterangan}</p>}
-                                    </div>
+                                    <figure key={f.id} style={{ margin: 0 }}>
+                                        <FigmaPhotoBox
+                                            src={f.image_url}
+                                            alt={f.keterangan || album.judul}
+                                            label="[Foto kegiatan]"
+                                            height={180}
+                                            onClick={idx >= 0 ? () => setLightboxIdx(idx) : undefined}
+                                        />
+                                        {f.keterangan && (
+                                            <figcaption style={{ fontSize: "12.5px", color: "#64748B", marginTop: "6px" }}>{f.keterangan}</figcaption>
+                                        )}
+                                    </figure>
                                 );
                             })}
                         </div>
                     )}
+
+                    <div style={{ marginTop: "8px" }}>
+                        <Link href="/galeri" className="figma-evd-pill-btn">
+                            Kembali ke Galeri
+                        </Link>
+                    </div>
                 </div>
-            </section>
+            </FigmaDetailSection>
 
             <Lightbox
                 photos={photos}

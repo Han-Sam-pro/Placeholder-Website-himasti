@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import { Building2, Eye, EyeOff, ImagePlus, Trash2, Upload } from "lucide-react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 function KerjaSamaItem({ k }) {
@@ -20,11 +21,13 @@ function KerjaSamaItem({ k }) {
             </div>
             <p style={{ whiteSpace: "pre-line", color: "var(--ink-soft)" }}>{k.pesan}</p>
             <div className="row" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
+                <WriteOnly>
                 <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
                     <option value="Baru">Baru</option>
                     <option value="Dihubungi">Dihubungi</option>
                     <option value="Selesai">Selesai</option>
                 </select>
+                </WriteOnly>
                 <input
                     type="text"
                     placeholder="Catatan tindak lanjut BPH..."

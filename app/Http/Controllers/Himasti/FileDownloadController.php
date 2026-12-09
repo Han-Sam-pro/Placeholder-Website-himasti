@@ -47,7 +47,8 @@ class FileDownloadController extends Controller
 
     public function proker(Request $request, ProgramKerja $proker, string $jenis)
     {
-        $akun = $this->requirePengurus($request, 'proker');
+        // Proposal & LPJ dapat dibuka semua pengurus (Mode Hanya Lihat sesuai prototype Figma)
+        $akun = $this->requirePengurus($request, 'proker', true);
         if ($akun->peran === 'Ketua Divisi' && (int) $akun->divisi_id !== (int) $proker->divisi_id) {
             abort(403, 'Anda hanya dapat mengunduh berkas program kerja milik divisi Anda.');
         }
@@ -78,7 +79,7 @@ class FileDownloadController extends Controller
 
     public function buktiKeuangan(Request $request, TransaksiKeuangan $transaksi)
     {
-        $this->requirePengurus($request, 'keuangan');
+        $this->requirePengurus($request, 'keuangan', true);
         abort_if(! $transaksi->bukti, 404, 'Bukti transaksi belum diunggah.');
 
         return $this->streamPrivate($transaksi->bukti, 'BuktiKeuangan_' . $transaksi->id . '.' . pathinfo($transaksi->bukti, PATHINFO_EXTENSION));
@@ -102,11 +103,12 @@ class FileDownloadController extends Controller
         return $this->streamPrivate($prestasi->bukti, 'BuktiPrestasi_' . $prestasi->id . '.' . pathinfo($prestasi->bukti, PATHINFO_EXTENSION));
     }
 
-    private function requirePengurus(Request $request, string $modul): AkunPengurus
+    private function requirePengurus(Request $request, string $modul, bool $cukupLihat = false): AkunPengurus
     {
         $pid = $request->session()->get('pengurus_id');
         $akun = $pid ? AkunPengurus::with('divisi')->find($pid) : null;
-        abort_if(! $akun || ! $akun->bolehAkses($modul), 403, 'Akses berkas privat hanya untuk pengurus berwenang.');
+        $boleh = $akun && ($cukupLihat ? $akun->bolehLihat($modul) : $akun->bolehAkses($modul));
+        abort_if(! $boleh, 403, 'Akses berkas privat hanya untuk pengurus berwenang.');
         return $akun;
     }
 

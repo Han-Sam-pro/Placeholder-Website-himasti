@@ -46,6 +46,7 @@ function computeRemaining(isoString) {
 
 export default function EventDetail({
     event,
+    linimasa = [],
     sponsors = [],
     cekQuery = { nomor: "", email: "" },
     cekHasil = null,
@@ -274,6 +275,24 @@ export default function EventDetail({
                         </div>
                     </div>
                 </section>
+
+                {/* 2b. LINIMASA — 6 kartu bernomor persis Figma */}
+                {linimasa.length > 0 && (
+                    <section className="section" style={{ paddingTop: "18px", paddingBottom: "22px" }}>
+                        <div className="container stack" style={{ gap: "20px" }}>
+                            <h2 style={{ color: "#0F1B4C", fontSize: "clamp(21px, 2.2vw, 26px)" }}>Linimasa</h2>
+                            <ol className="figma-evd-timeline">
+                                {linimasa.map((t, idx) => (
+                                    <li key={t.judul} className="figma-evd-timeline-card">
+                                        <span className="figma-evd-timeline-no">{idx + 1}</span>
+                                        <strong>{t.judul}</strong>
+                                        <span>{t.tanggal}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    </section>
+                )}
 
                 {/* 3. FORMULIR PENDAFTARAN — Kartu Putih 3 Langkah Persis Figma */}
                 <section id="formulir-pendaftaran" className="section" style={{ paddingTop: "16px", paddingBottom: "18px" }}>

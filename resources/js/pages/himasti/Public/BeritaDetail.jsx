@@ -1,9 +1,10 @@
 import React from "react";
 import { Link } from "@inertiajs/react";
 import PublicLayout from "../../../himasti/layouts/PublicLayout";
-import { MediaImage, PageBanner } from "../../../himasti/components/SharedUI";
+import { FigmaDetailBanner, FigmaDetailSection, FigmaPhotoBox } from "../../../himasti/components/FigmaDetail";
 
-export default function BeritaDetail({ berita, lainnya = [] }) {
+/** Detail Berita persis prototype Figma (berita-detail.html). */
+export default function BeritaDetail({ berita }) {
     const paragraf = String(berita.isi || "")
         .split(/\r?\n\s*\r?\n/)
         .map((p) => p.trim())
@@ -11,59 +12,49 @@ export default function BeritaDetail({ berita, lainnya = [] }) {
 
     return (
         <PublicLayout title={berita.judul}>
-            <PageBanner
-                backHref="/berita"
-                backLabel="Kembali ke Berita & Galeri"
-                eyebrow={berita.divisi_nama}
-                title={berita.judul}
-                subtitle={`Diterbitkan ${berita.tanggal_terbit || "-"} · Penulis: ${berita.penulis_nama}`}
+            <FigmaDetailBanner
+                gradientId="beritaDetWave"
+                crumbs={[{ label: "Beranda", href: "/" }, { label: "Kabar", href: "/berita" }, { label: "Detail Berita" }]}
+                title="Detail Berita"
+                subtitle="Baca tulisan selengkapnya."
+                action={
+                    <Link href="/berita" className="figma-prestasi-cta">
+                        Kembali ke Berita
+                    </Link>
+                }
             />
 
-            <section className="section">
-                <div className="container">
-                    <div className="grid-2" style={{ gridTemplateColumns: "2.1fr 1fr", alignItems: "start" }}>
-                        <article className="card stack" style={{ gap: "20px", padding: "28px" }}>
-                            <MediaImage src={berita.image_url} alt={berita.judul} label="Dokumentasi Berita" height={360} />
-                            <div className="stack" style={{ gap: "14px", fontSize: "17.5px", lineHeight: 1.8, color: "var(--ink)" }}>
-                                {paragraf.length > 0 ? (
-                                    paragraf.map((p, idx) => (
-                                        <p key={idx} style={{ whiteSpace: "pre-line" }}>{p}</p>
-                                    ))
-                                ) : (
-                                    <p style={{ whiteSpace: "pre-line" }}>{berita.isi}</p>
-                                )}
-                            </div>
-                        </article>
-
-                        <aside className="card stack">
-                            <h3>Berita Lainnya</h3>
-                            {lainnya.length === 0 ? (
-                                <p className="muted">Belum ada berita lainnya.</p>
-                            ) : (
-                                <div className="stack" style={{ gap: "14px" }}>
-                                    {lainnya.map((item) => (
-                                        <Link
-                                            key={item.id}
-                                            href={`/berita/${item.id}`}
-                                            style={{
-                                                textDecoration: "none",
-                                                paddingBottom: "12px",
-                                                borderBottom: "1px solid var(--line)",
-                                                display: "block",
-                                            }}
-                                        >
-                                            <strong style={{ color: "var(--ink)", fontSize: "16px", display: "block", marginBottom: "4px" }}>
-                                                {item.judul}
-                                            </strong>
-                                            <span className="muted text-sm">{item.tanggal_terbit}</span>
-                                        </Link>
-                                    ))}
-                                </div>
-                            )}
-                        </aside>
+            <FigmaDetailSection>
+                <article className="figma-akd-detail-card">
+                    <div className="figma-akd-detail-head-meta">
+                        <span className="figma-kabar-cat-pill">Berita</span>
+                        <span>{berita.tanggal_terbit || "-"}</span>
+                        {berita.divisi_nama && <span>&middot; {berita.divisi_nama}</span>}
                     </div>
-                </div>
-            </section>
+
+                    <h2>{berita.judul}</h2>
+
+                    <FigmaPhotoBox src={berita.image_url} alt={berita.judul} label="[Foto berita]" height={300} />
+
+                    <div className="stack" style={{ gap: "10px", fontSize: "14.5px", lineHeight: 1.75, color: "#556782" }}>
+                        {(paragraf.length > 0 ? paragraf : [berita.isi]).map((p, idx) => (
+                            <p key={idx} style={{ whiteSpace: "pre-line" }}>
+                                {p}
+                            </p>
+                        ))}
+                    </div>
+
+                    {berita.penulis_nama && (
+                        <div style={{ fontSize: "13px", color: "#64748B" }}>Penulis: {berita.penulis_nama}</div>
+                    )}
+
+                    <div style={{ marginTop: "8px" }}>
+                        <Link href="/berita" className="figma-evd-pill-btn">
+                            Kembali ke Berita
+                        </Link>
+                    </div>
+                </article>
+            </FigmaDetailSection>
         </PublicLayout>
     );
 }

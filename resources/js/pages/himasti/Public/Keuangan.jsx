@@ -1,14 +1,39 @@
-import React, { useState } from "react";
-import { Link, router, usePage } from "@inertiajs/react";
-import { ArrowDownCircle, ArrowUpCircle, CheckCircle2, Clock, Wallet } from "lucide-react";
+import React from "react";
+import { Link, router } from "@inertiajs/react";
+import { ArrowDown, ArrowUp, CheckCircle2, Clock, Equal, Lock } from "lucide-react";
 import PublicLayout from "../../../himasti/layouts/PublicLayout";
-import { PageBanner, Pagination } from "../../../himasti/components/SharedUI";
+import { FigmaDetailBanner } from "../../../himasti/components/FigmaDetail";
 import { formatRupiah, kasStatusBadge } from "../../../himasti/lib/format";
 
+function KabarTabs() {
+    return (
+        <div className="figma-subtabs-wrap">
+            <div className="figma-subtabs" role="tablist" aria-label="Subbagian Kabar">
+                <Link href="/berita" className="figma-subtab" style={{ textDecoration: "none" }}>
+                    Berita
+                </Link>
+                <Link href="/galeri" className="figma-subtab" style={{ textDecoration: "none" }}>
+                    Galeri
+                </Link>
+                <Link href="/prestasi" className="figma-subtab" style={{ textDecoration: "none" }}>
+                    Prestasi
+                </Link>
+                <span className="figma-subtab active" role="tab" aria-selected="true">
+                    Keuangan
+                </span>
+            </div>
+        </div>
+    );
+}
+
+const CRUMBS = [{ label: "Beranda", href: "/" }, { label: "Keuangan" }];
+
+/** Transparansi Keuangan persis prototype Figma: gerbang untuk pengunjung, ringkasan untuk anggota. */
 export default function Keuangan({
+    gerbang = false,
+    diperbarui = null,
+    periodeNama = null,
     ringkasan = {},
-    transaksis,
-    bulanFilter = "",
     periodeKasList = [],
     selectedPeriode = null,
     statusPerKelas = [],
@@ -16,28 +41,55 @@ export default function Keuangan({
     totalKelasAktif = 0,
     matriks = { tahun: new Date().getFullYear(), available_years: [], columns: [], rows: [] },
 }) {
-    const { currentAnggota, currentPengurus } = usePage().props;
-    const isLoggedIn = Boolean(currentAnggota || currentPengurus);
-    const [bulan, setBulan] = useState(bulanFilter);
 
-    const filterTransaksi = (e) => {
-        e.preventDefault();
-        router.get(
-            "/keuangan",
-            {
-                bulan: bulan || undefined,
-                periode_kas_id: selectedPeriode?.id || undefined,
-                tahun: matriks.tahun || undefined,
-            },
-            { preserveScroll: true }
+    if (gerbang) {
+        return (
+            <PublicLayout title="Transparansi Keuangan">
+                <KabarTabs />
+                <FigmaDetailBanner
+                    gradientId="keuGateWave"
+                    crumbs={CRUMBS}
+                    title="Transparansi Keuangan"
+                    subtitle="Ringkasan keuangan himpunan hanya dapat dilihat oleh anggota HIMASTI. Silakan masuk terlebih dahulu."
+                    action={
+                        <Link href="/login?tab=anggota" className="figma-prestasi-cta">
+                            Masuk sebagai anggota
+                        </Link>
+                    }
+                />
+                <div style={{ background: "#FAFBFD" }}>
+                    <section className="section" style={{ paddingTop: "36px", paddingBottom: "72px" }}>
+                        <div className="container">
+                            <div className="figma-keu-gate">
+                                <span className="figma-keu-gate-icon" aria-hidden="true">
+                                    <Lock size={22} />
+                                </span>
+                                <h2>Halaman ini khusus anggota HIMASTI</h2>
+                                <p>Masuk dengan akun anggota untuk melihat ringkasan pemasukan, pengeluaran, dan sisa saldo himpunan.</p>
+                                <div className="row" style={{ justifyContent: "center", gap: "12px" }}>
+                                    <Link href="/login?tab=anggota" className="figma-evd-pill-btn">
+                                        Masuk
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        className="figma-prestasi-cta"
+                                        onClick={() => (window.history.length > 1 ? window.history.back() : router.visit("/"))}
+                                    >
+                                        Kembali
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </PublicLayout>
         );
-    };
+    }
 
     const gantiPeriodeKas = (id) => {
         router.get(
             "/keuangan",
             {
-                bulan: bulanFilter || undefined,
                 periode_kas_id: id,
                 tahun: matriks.tahun || undefined,
             },
@@ -49,7 +101,6 @@ export default function Keuangan({
         router.get(
             "/keuangan",
             {
-                bulan: bulanFilter || undefined,
                 periode_kas_id: selectedPeriode?.id || undefined,
                 tahun: th,
             },
@@ -59,99 +110,53 @@ export default function Keuangan({
 
     const persenKelasBayar = totalKelasAktif > 0 ? Math.round((sudahBayarCount / totalKelasAktif) * 100) : 0;
 
-    return (
-        <PublicLayout title="Transparansi Keuangan & Uang Kas">
-            <div className="figma-subtabs-wrap">
-                <div className="figma-subtabs" role="tablist" aria-label="Subbagian Kabar">
-                    <Link href="/berita" className="figma-subtab" style={{ textDecoration: "none" }}>
-                        Berita
-                    </Link>
-                    <Link href="/galeri" className="figma-subtab" style={{ textDecoration: "none" }}>
-                        Galeri
-                    </Link>
-                    <Link href="/prestasi" className="figma-subtab" style={{ textDecoration: "none" }}>
-                        Prestasi
-                    </Link>
-                    <span className="figma-subtab active" role="tab" aria-selected="true">
-                        Keuangan
-                    </span>
-                </div>
-            </div>
+    const kartu = [
+        { label: "Total Pemasukan", value: ringkasan.total_pemasukan, desc: "Akumulasi seluruh kas masuk periode berjalan", icon: <ArrowDown size={16} />, tone: "in" },
+        { label: "Total Pengeluaran", value: ringkasan.total_pengeluaran, desc: "Akumulasi seluruh kas keluar periode berjalan", icon: <ArrowUp size={16} />, tone: "out" },
+        { label: "Sisa Saldo", value: ringkasan.saldo, desc: "Pemasukan dikurangi pengeluaran", icon: <Equal size={16} />, tone: "eq" },
+    ];
 
-            <PageBanner
-                eyebrow="Akuntabilitas Organisasi"
-                title="Transparansi Keuangan HIMASTI"
-                subtitle="Ringkasan pemasukan, pengeluaran, sisa saldo, status pembayaran Uang Kas per kelas, matriks rekap bulanan, serta riwayat transaksi ringkas secara terbuka."
+    return (
+        <PublicLayout title="Transparansi Keuangan">
+            <KabarTabs />
+            <FigmaDetailBanner
+                gradientId="keuWave"
+                crumbs={CRUMBS}
+                title="Transparansi Keuangan"
+                subtitle="Ringkasan keuangan himpunan untuk anggota HIMASTI. Rincian transaksi dikelola Bendahara dan tidak ditampilkan di sini."
+                action={
+                    <Link href="/" className="figma-prestasi-cta">
+                        Kembali ke Beranda
+                    </Link>
+                }
             />
 
-            <section className="section">
-                <div className="container stack" style={{ gap: "32px" }}>
-                    {/* Ringkasan Saldo + Filter Bulan */}
-                    <div className="stack" style={{ gap: "18px" }}>
-                        <div className="row-between">
-                            <div>
-                                <h2>Ringkasan Keuangan {bulanFilter ? `(${bulanFilter})` : "(Keseluruhan)"}</h2>
-                                <p className="muted">Data ditarik langsung dari pembukuan resmi Bendahara HIMASTI.</p>
-                            </div>
-                            <form onSubmit={filterTransaksi} className="row">
-                                <div className="field" style={{ minWidth: "190px" }}>
-                                    <input
-                                        type="month"
-                                        value={bulan}
-                                        onChange={(e) => setBulan(e.target.value)}
-                                        aria-label="Filter bulan keuangan"
-                                    />
+            <div style={{ background: "#FAFBFD" }}>
+                <section className="section" style={{ paddingTop: "36px", paddingBottom: "72px" }}>
+                    <div className="container stack" style={{ gap: "24px" }}>
+                        <div className="figma-keu-kpi-grid">
+                            {kartu.map((k) => (
+                                <div key={k.label} className="figma-keu-kpi">
+                                    <div className="figma-keu-kpi-head">
+                                        <span className={`figma-keu-kpi-icon ${k.tone}`} aria-hidden="true">
+                                            {k.icon}
+                                        </span>
+                                        <span>{k.label}</span>
+                                    </div>
+                                    <strong>{formatRupiah(k.value)}</strong>
+                                    <small>{k.desc}</small>
                                 </div>
-                                <button type="submit" className="btn btn-primary btn-sm">Terapkan</button>
-                                {bulanFilter && (
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline btn-sm"
-                                        onClick={() => {
-                                            setBulan("");
-                                            router.get("/keuangan", { periode_kas_id: selectedPeriode?.id, tahun: matriks.tahun });
-                                        }}
-                                    >
-                                        Semua Periode
-                                    </button>
-                                )}
-                            </form>
+                            ))}
                         </div>
 
-                        <div className="grid-3">
-                            <div className="kpi-card">
-                                <div className="row-between">
-                                    <span className="kpi-label">Total Pemasukan</span>
-                                    <ArrowDownCircle size={22} color="#15803D" />
-                                </div>
-                                <span className="kpi-value" style={{ color: "#15803D" }}>
-                                    {formatRupiah(ringkasan.total_pemasukan)}
-                                </span>
-                            </div>
-                            <div className="kpi-card">
-                                <div className="row-between">
-                                    <span className="kpi-label">Total Pengeluaran</span>
-                                    <ArrowUpCircle size={22} color="#B42318" />
-                                </div>
-                                <span className="kpi-value" style={{ color: "#B42318" }}>
-                                    {formatRupiah(ringkasan.total_pengeluaran)}
-                                </span>
-                            </div>
-                            <div className="kpi-card" style={{ background: "linear-gradient(135deg, #0F1B4C, #2F5B96)", borderColor: "transparent" }}>
-                                <div className="row-between">
-                                    <span className="kpi-label" style={{ color: "#CFE0F5" }}>Sisa Saldo</span>
-                                    <Wallet size={22} color="#FFD23F" />
-                                </div>
-                                <span className="kpi-value" style={{ color: "#FFFFFF" }}>
-                                    {formatRupiah(ringkasan.saldo)}
-                                </span>
-                            </div>
+                        <div className="figma-keu-note">
+                            <strong>Khusus anggota HIMASTI</strong>
+                            <span>
+                                Terakhir diperbarui: {diperbarui || "-"} oleh Bendahara &middot; Periode: {periodeNama ? periodeNama.replace(/^Periode\s+/i, "") : "-"}. Angka bersifat
+                                ringkasan keseluruhan, bukan rincian per transaksi.
+                            </span>
                         </div>
-                    </div>
 
-                    {/* Status Uang Kas per Kelas, Matriks & Riwayat Transaksi — Khusus Anggota / Pengurus yang sudah login */}
-                    {isLoggedIn && (
-                        <>
                     <div className="card stack" style={{ gap: "20px", padding: "28px" }}>
                         <div className="row-between">
                             <div>
@@ -294,56 +299,9 @@ export default function Keuangan({
                         </div>
                     )}
 
-                    {/* Riwayat Transaksi Ringkas */}
-                    <div className="card stack" style={{ gap: "18px", padding: "28px" }}>
-                        <div>
-                            <h2>Riwayat Transaksi Ringkas</h2>
-                            <p className="muted">Catatan pemasukan dan pengeluaran organisasi (tanpa menampilkan bukti nota internal atau data pribadi).</p>
-                        </div>
-
-                        {!transaksis?.data?.length ? (
-                            <div className="empty">Belum ada transaksi keuangan pada periode yang dipilih.</div>
-                        ) : (
-                            <>
-                                <div className="table-wrap">
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th style={{ minWidth: "130px" }}>Tanggal</th>
-                                                <th>Keterangan</th>
-                                                <th>Kategori</th>
-                                                <th>Jenis</th>
-                                                <th style={{ textAlign: "right", minWidth: "150px" }}>Nominal</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {transaksis.data.map((t) => (
-                                                <tr key={t.id}>
-                                                    <td className="muted">{t.tanggal}</td>
-                                                    <td><strong style={{ color: "var(--ink)" }}>{t.keterangan}</strong></td>
-                                                    <td><span className="badge badge-info">{t.kategori}</span></td>
-                                                    <td>
-                                                        <span className={`badge ${t.jenis === "Pemasukan" ? "badge-ok" : "badge-danger"}`}>
-                                                            {t.jenis}
-                                                        </span>
-                                                    </td>
-                                                    <td style={{ textAlign: "right", fontWeight: 800, color: t.jenis === "Pemasukan" ? "#15803D" : "#B42318" }}>
-                                                        {t.jenis === "Pemasukan" ? "+ " : "- "}
-                                                        {formatRupiah(t.nominal)}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <Pagination meta={transaksis} />
-                            </>
-                        )}
                     </div>
-                        </>
-                    )}
-                </div>
-            </section>
+                </section>
+            </div>
         </PublicLayout>
     );
 }

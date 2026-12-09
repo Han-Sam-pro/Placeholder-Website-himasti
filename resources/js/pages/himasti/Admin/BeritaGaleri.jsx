@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
@@ -38,6 +39,7 @@ function AlbumUploadCard({ album }) {
                 </div>
             </div>
 
+            <WriteOnly>
             <form onSubmit={submitPhotos} className="row" style={{ alignItems: "end", background: "var(--surface)", padding: "14px", borderRadius: "14px" }}>
                 <div className="field" style={{ flex: 1, minWidth: "220px" }}>
                     <label>Unggah Foto Galeri (Bisa pilih banyak foto sekaligus · JPG/PNG/WEBP)</label>
@@ -57,6 +59,7 @@ function AlbumUploadCard({ album }) {
                     {uploading ? "Mengunggah..." : `Unggah ${files.length > 0 ? `(${files.length} Foto)` : "Foto"}`}
                 </button>
             </form>
+            </WriteOnly>
 
             {album.foto?.length > 0 && (
                 <div className="grid-4">
@@ -67,6 +70,7 @@ function AlbumUploadCard({ album }) {
                                 <span className="muted text-sm" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                     {f.keterangan || "Dokumentasi"}
                                 </span>
+                                <WriteOnly>
                                 <button
                                     type="button"
                                     className="btn btn-danger btn-sm"
@@ -75,6 +79,7 @@ function AlbumUploadCard({ album }) {
                                 >
                                     Hapus
                                 </button>
+                                </WriteOnly>
                             </div>
                         </div>
                     ))}
@@ -116,6 +121,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
 
                 {activeTab === "berita" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -164,6 +170,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                 Simpan Berita
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card table-wrap">
                             <table>
@@ -187,6 +194,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                             </td>
                                             <td><span className={`badge ${generalStatusBadge(b.status)}`}>{b.status}</span></td>
                                             <td>
+                                                <WriteOnly>
                                                 <div className="row">
                                                     <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                         Ganti Gambar
@@ -208,6 +216,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                                         Hapus
                                                     </button>
                                                 </div>
+                                                </WriteOnly>
                                             </td>
                                         </tr>
                                     ))}
@@ -219,6 +228,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
 
                 {activeTab === "galeri" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -247,6 +257,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                 Buat Album
                             </button>
                         </form>
+                        </WriteOnly>
 
                         {albums.map((a) => <AlbumUploadCard key={a.id} album={a} />)}
                     </div>

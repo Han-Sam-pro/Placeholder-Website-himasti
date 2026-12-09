@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly } from "../../../himasti/lib/adminAccess";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 function AspirasiCard({ a }) {
@@ -40,6 +41,7 @@ function AspirasiCard({ a }) {
                 </div>
             )}
 
+            <WriteOnly>
             <form onSubmit={submit} className="stack" style={{ gap: "10px", paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
                 <textarea
                     rows={2}
@@ -62,6 +64,7 @@ function AspirasiCard({ a }) {
                     <button type="submit" className="btn btn-primary btn-sm">Kirim Tanggapan &amp; Simpan Status</button>
                 </div>
             </form>
+            </WriteOnly>
         </div>
     );
 }

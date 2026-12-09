@@ -766,6 +766,7 @@ class PublicController extends Controller
 
         return Inertia::render('himasti/Public/EventDetail', [
             'event' => $this->serializeEvent($event),
+            'linimasa' => $this->linimasaEvent($event),
             'sponsors' => $sponsors,
             'cekQuery' => ['nomor' => $cekNomor, 'email' => $cekEmail],
             'cekHasil' => $cekHasil,
@@ -968,13 +969,9 @@ class PublicController extends Controller
     {
         abort_if($berita->status !== 'Terbit', 404);
         $berita->load(['divisi', 'penulis']);
-        $lainnya = Berita::where('status', 'Terbit')->whereKeyNot($berita->id)
-            ->orderByDesc('tanggal_terbit')->limit(4)->get()
-            ->map(fn ($br) => $this->serializeBerita($br));
 
         return Inertia::render('himasti/Public/BeritaDetail', [
             'berita' => $this->serializeBerita($berita),
-            'lainnya' => $lainnya,
         ]);
     }
 
@@ -1158,6 +1155,37 @@ class PublicController extends Controller
         ]);
     }
 
+    /** Detail Prestasi (prototype Figma prestasi-detail.html). Hanya prestasi berstatus Disetujui. */
+    public function prestasiDetail(Prestasi $prestasi)
+    {
+        abort_if($prestasi->status !== 'Disetujui', 404);
+        $prestasi->load('anggota');
+
+        $tahun = optional($prestasi->tanggal)->format('Y');
+        $rekan = Prestasi::with('anggota')->where('status', 'Disetujui')
+            ->whereRaw('LOWER(TRIM(nama_lomba)) = ?', [strtolower(trim((string) $prestasi->nama_lomba))])
+            ->whereRaw('LOWER(TRIM(capaian)) = ?', [strtolower(trim((string) $prestasi->capaian))])
+            ->when($tahun, fn ($q) => $q->whereYear('tanggal', (int) $tahun))
+            ->get();
+        $nama = $rekan->map(fn ($r) => $r->namaPeraih())->unique()->values()->all();
+        $angkatan = $rekan->map(fn ($r) => $r->anggota?->angkatan)->filter()->unique()->sort()->values()->all();
+
+        return Inertia::render('himasti/Public/PrestasiDetail', [
+            'prestasi' => [
+                'id' => $prestasi->id,
+                'capaian' => $prestasi->capaian,
+                'nama_lomba' => $prestasi->nama_lomba,
+                'penyelenggara' => $prestasi->penyelenggara,
+                'tingkat' => $prestasi->tingkat,
+                'tanggal' => optional($prestasi->tanggal)->format('d M Y'),
+                'tahun' => $tahun,
+                'peraih' => implode(', ', $nama ?: [$prestasi->namaPeraih()]),
+                'angkatan' => count($angkatan) > 0 ? 'Angkatan ' . implode(', ', $angkatan) : null,
+                'link_bukti' => $prestasi->link_bukti,
+            ],
+        ]);
+    }
+
     public function pemira()
     {
         $pemiraList = Pemira::with('kandidat')->orderByDesc('tanggal_mulai')->get()->map(fn ($pm) => [
@@ -1231,15 +1259,6 @@ class PublicController extends Controller
             $cursor->addDay();
         }
 
-        $semuaAgenda = KalenderAkademik::orderBy('tanggal_mulai')->get()->map(fn ($a) => [
-            'id' => $a->id,
-            'judul' => $a->judul,
-            'jenis' => $a->jenis,
-            'tanggal_mulai' => $a->tanggal_mulai->format('d M Y'),
-            'tanggal_selesai' => $a->tanggal_selesai->format('d M Y'),
-            'sama' => $a->tanggal_mulai->eq($a->tanggal_selesai),
-            'keterangan' => $a->keterangan,
-        ]);
 
         return Inertia::render('himasti/Public/Kalender', [
             'mode' => $mode,
@@ -1248,7 +1267,6 @@ class PublicController extends Controller
             'nextDate' => $next,
             'labelPeriode' => $labelPeriode,
             'cells' => $cells,
-            'semuaAgenda' => $semuaAgenda,
         ]);
     }
 
@@ -1257,6 +1275,12 @@ class PublicController extends Controller
      */
     public function keuangan(Request $request)
     {
+        // Prototype Figma: Transparansi Keuangan khusus anggota HIMASTI (gerbang untuk pengunjung umum).
+        // Data keuangan tidak dikirim sama sekali ke pengunjung yang belum masuk.
+        if (! $request->session()->get('anggota_id') && ! $request->session()->get('pengurus_id')) {
+            return Inertia::render('himasti/Public/Keuangan', ['gerbang' => true]);
+        }
+
         $bulanFilter = $request->query('bulan', '');
         $tahunFilter = (int) $request->query('tahun', (int) date('Y'));
 
@@ -1341,7 +1365,13 @@ class PublicController extends Controller
 
         $availableYears = PeriodeKas::select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun')->values();
 
+        $trxTerakhir = TransaksiKeuangan::orderByDesc('updated_at')->first();
+        $periodeAktif = Periode::where('aktif', true)->orderBy('id')->first();
+
         return Inertia::render('himasti/Public/Keuangan', [
+            'gerbang' => false,
+            'diperbarui' => $trxTerakhir?->updated_at?->format('d M Y'),
+            'periodeNama' => $periodeAktif?->nama,
             'ringkasan' => [
                 'total_pemasukan' => $totalPemasukan,
                 'total_pengeluaran' => $totalPengeluaran,
@@ -1785,6 +1815,21 @@ class PublicController extends Controller
             'info_pembayaran' => $ev->info_pembayaran,
             'pendaftaran_masih_dibuka' => $ev->pendaftaranMasihDibuka(),
             'image_url' => $ev->image_url,
+        ];
+    }
+
+    /** Linimasa event (prototype Figma event-detail.html) dari tanggal yang tercatat; tahap tanpa tanggal ditandai "Diumumkan panitia". */
+    private function linimasaEvent(EventKegiatan $ev): array
+    {
+        $tgl = fn ($d) => $d ? $d->format('d M Y') : 'Diumumkan panitia';
+
+        return [
+            ['judul' => 'Pembukaan pendaftaran', 'tanggal' => $tgl($ev->created_at)],
+            ['judul' => 'Batas pendaftaran & pengumpulan karya', 'tanggal' => $tgl($ev->batas_daftar)],
+            ['judul' => 'Penyisihan daring', 'tanggal' => 'Diumumkan panitia'],
+            ['judul' => 'Pengumuman finalis', 'tanggal' => 'Diumumkan panitia'],
+            ['judul' => 'Final & seminar nasional', 'tanggal' => $tgl($ev->tanggal)],
+            ['judul' => 'Awarding night', 'tanggal' => $tgl($ev->tanggal)],
         ];
     }
 

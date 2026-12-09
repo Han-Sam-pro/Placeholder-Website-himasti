@@ -27,6 +27,10 @@ class HandleInertiaRequests extends Middleware
             'contactSettings' => fn () => SiteSetting::allCached(),
             'currentAnggota' => fn () => $this->resolveAnggota($request),
             'currentPengurus' => fn () => $this->resolvePengurus($request),
+            'adminAccess' => fn () => $request->attributes->has('pengurus_modul') ? [
+                'modul' => $request->attributes->get('pengurus_modul'),
+                'canEdit' => (bool) $request->attributes->get('pengurus_boleh_edit'),
+            ] : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
@@ -109,6 +113,7 @@ class HandleInertiaRequests extends Middleware
             'divisi_nama' => $p->divisi?->nama,
             'adalah_akademik' => $p->adalahKetuaDivisiPendidikan(),
             'allowed_modules' => $p->allowedModules(),
+            'viewable_modules' => $p->viewableModules(),
         ];
     }
 }

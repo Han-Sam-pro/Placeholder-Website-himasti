@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, useForm } from "@inertiajs/react";
-import { ShieldAlert } from "lucide-react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { FlashAlert } from "../../../himasti/components/SharedUI";
 
 export default function Login({
@@ -72,6 +72,19 @@ export default function Login({
 
                 {/* Panel Kanan Kartu Login Putih persis Figma */}
                 <section className="figma-login-right">
+                    <button
+                        type="button"
+                        className="adm-back-btn figma-login-back"
+                        onClick={() => {
+                            if (typeof window !== "undefined" && window.history.length > 1) {
+                                window.history.back();
+                            } else {
+                                window.location.href = "/";
+                            }
+                        }}
+                    >
+                        <ArrowLeft size={14} /> Kembali
+                    </button>
                     <div className="figma-login-card">
                         <h2>Masuk</h2>
                         <div className="figma-login-sub">Pilih peran masuk Anda.</div>

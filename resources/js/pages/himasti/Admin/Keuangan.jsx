@@ -3,9 +3,11 @@ import { router, useForm } from "@inertiajs/react";
 import { Download, Printer } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
+import { WriteOnly, useCanEdit } from "../../../himasti/lib/adminAccess";
 import { formatRupiah, kasStatusBadge } from "../../../himasti/lib/format";
 
 function KasKelasRow({ row, defaultDate, selected, onToggle }) {
+    const canEdit = useCanEdit();
     const [tanggal, setTanggal] = useState(row.tanggal_bayar || defaultDate);
     const [nominal, setNominal] = useState(String(row.nominal));
     const [catatan, setCatatan] = useState(row.catatan || "");
@@ -14,7 +16,7 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
     return (
         <tr>
             <td>
-                {!lunas && (
+                {!lunas && canEdit && (
                     <input
                         type="checkbox"
                         checked={selected}
@@ -37,6 +39,7 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                 {lunas ? (
                     <strong>{formatRupiah(row.nominal)}</strong>
                 ) : (
+                    <WriteOnly>
                     <div className="row" style={{ gap: "8px" }}>
                         <input
                             type="date"
@@ -59,10 +62,12 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                             style={{ width: "150px", padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
                         />
                     </div>
+                    </WriteOnly>
                 )}
             </td>
             <td>
                 {lunas ? (
+                    <WriteOnly>
                     <button
                         type="button"
                         className="btn btn-danger btn-sm"
@@ -73,7 +78,9 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                     >
                         Batalkan Bayar
                     </button>
+                    </WriteOnly>
                 ) : (
+                    <WriteOnly>
                     <button
                         type="button"
                         className="btn btn-primary btn-sm"
@@ -87,6 +94,7 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                     >
                         Tandai Sudah Bayar
                     </button>
+                    </WriteOnly>
                 )}
             </td>
         </tr>
@@ -195,6 +203,7 @@ export default function Keuangan({
                 {/* TAB 1: UANG KAS PER KELAS */}
                 {activeTab === "kas" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -232,6 +241,7 @@ export default function Keuangan({
                                 Buat Periode Kas
                             </button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card stack" style={{ gap: "18px" }}>
                             <div className="row-between">
@@ -280,6 +290,7 @@ export default function Keuangan({
                                     </div>
 
                                     {bulkIds.length > 0 && (
+                                        <WriteOnly>
                                         <form onSubmit={submitBulkBayar} className="alert alert-info row-between" style={{ marginBottom: 0 }}>
                                             <strong>{bulkIds.length} kelas dipilih untuk ditandai Sudah Bayar sekaligus:</strong>
                                             <div className="row">
@@ -288,6 +299,7 @@ export default function Keuangan({
                                                 <button type="submit" className="btn btn-primary btn-sm">Tandai {bulkIds.length} Kelas Sudah Bayar</button>
                                             </div>
                                         </form>
+                                        </WriteOnly>
                                     )}
 
                                     <div className="table-wrap">
@@ -407,6 +419,7 @@ export default function Keuangan({
                             </div>
                         </div>
 
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -451,6 +464,7 @@ export default function Keuangan({
                             </div>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Transaksi</button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card table-wrap">
                             <table>
@@ -481,6 +495,7 @@ export default function Keuangan({
                                                         <a href={t.bukti_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">Bukti</a>
                                                     )}
                                                     {!t.is_kas_kelas && (
+                                                        <WriteOnly>
                                                         <button
                                                             type="button"
                                                             className="btn btn-danger btn-sm"
@@ -488,6 +503,7 @@ export default function Keuangan({
                                                         >
                                                             Hapus
                                                         </button>
+                                                        </WriteOnly>
                                                     )}
                                                 </div>
                                             </td>
@@ -502,6 +518,7 @@ export default function Keuangan({
                 {/* TAB 4: MASTER KELAS */}
                 {activeTab === "kelas" && (
                     <div className="grid-2" style={{ alignItems: "start" }}>
+                        <WriteOnly>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -533,6 +550,7 @@ export default function Keuangan({
                             </div>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Tambah Kelas</button>
                         </form>
+                        </WriteOnly>
 
                         <div className="card table-wrap">
                             <table>
@@ -555,6 +573,7 @@ export default function Keuangan({
                                                 </span>
                                             </td>
                                             <td>
+                                                <WriteOnly>
                                                 <button
                                                     type="button"
                                                     className="btn btn-outline btn-sm"
@@ -562,6 +581,7 @@ export default function Keuangan({
                                                 >
                                                     {k.aktif ? "Nonaktifkan" : "Aktifkan"}
                                                 </button>
+                                                </WriteOnly>
                                             </td>
                                         </tr>
                                     ))}

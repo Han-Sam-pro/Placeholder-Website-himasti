@@ -154,20 +154,10 @@ export default function Prestasi({ hallOfFame = [], prestasis }) {
                                         </>
                                     );
 
-                                    return pr.link_bukti ? (
-                                        <a
-                                            key={pr.id}
-                                            href={pr.link_bukti}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="figma-prestasi-card"
-                                        >
+                                    return (
+                                        <Link key={pr.id} href={`/prestasi/${pr.id}`} className="figma-prestasi-card">
                                             {cardBody}
-                                        </a>
-                                    ) : (
-                                        <article key={pr.id} className="figma-prestasi-card">
-                                            {cardBody}
-                                        </article>
+                                        </Link>
                                     );
                                 })}
                             </div>

@@ -34,6 +34,7 @@ Route::get('/store', [PublicController::class, 'store'])->name('store');
 Route::get('/store/{produk}', [PublicController::class, 'produkDetail'])->name('store.detail');
 
 Route::get('/prestasi', [PublicController::class, 'prestasi'])->name('prestasi');
+Route::get('/prestasi/{prestasi}', [PublicController::class, 'prestasiDetail'])->whereNumber('prestasi')->name('prestasi.detail');
 Route::get('/pemira', [PublicController::class, 'pemira'])->name('pemira');
 Route::get('/kalender', [PublicController::class, 'kalender'])->name('kalender');
 Route::get('/keuangan', [PublicController::class, 'keuangan'])->name('keuangan.public');
