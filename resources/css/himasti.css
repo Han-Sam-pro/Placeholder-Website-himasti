@@ -4429,3 +4429,72 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 .figma-login-right { position: relative; }
 .figma-login-back { position: absolute; top: 32px; left: 48px; }
 @media (max-width: 900px) { .figma-login-right { flex-direction: column; } .figma-login-back { position: static; align-self: flex-start; margin-bottom: 16px; } }
+
+/* Grid foto Detail Galeri (prototype Figma: 3 kolom di dalam kartu) */
+.figma-galeri-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .figma-galeri-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .figma-galeri-detail-grid { grid-template-columns: 1fr; } }
+
+/* Transparansi Keuangan (prototype Figma keuangan.html) */
+.figma-keu-gate {
+  background: #FFFFFF; border: 1px solid #EAEEF7; border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(15, 27, 76, 0.06);
+  padding: 34px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.figma-keu-gate h2 { font-size: 20px; color: #0F1B4C; margin: 0; }
+.figma-keu-gate p { font-size: 13.5px; color: #556782; margin: 0 0 8px; }
+.figma-keu-gate-icon {
+  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
+  background: #EEF2FB; color: #2F5B96;
+}
+.figma-keu-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .figma-keu-kpi-grid { grid-template-columns: 1fr; } }
+.figma-keu-kpi {
+  background: #FFFFFF; border: 1px solid #EAEEF7; border-radius: 16px; padding: 20px 22px;
+  box-shadow: 0 10px 30px rgba(15, 27, 76, 0.05); display: flex; flex-direction: column; gap: 10px;
+}
+.figma-keu-kpi-head { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; color: #1E293B; }
+.figma-keu-kpi-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
+.figma-keu-kpi-icon.in { background: #DCFCE7; color: #15803D; }
+.figma-keu-kpi-icon.out { background: #FEF3C7; color: #B45309; }
+.figma-keu-kpi-icon.eq { background: #E0E7FF; color: #3730A3; }
+.figma-keu-kpi strong { font-size: clamp(22px, 2.2vw, 28px); color: #0F1B4C; font-weight: 800; }
+.figma-keu-kpi small { font-size: 12px; color: #64748B; }
+.figma-keu-note {
+  background: #EEF2FB; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px;
+  font-size: 12.5px; color: #475569;
+}
+.figma-keu-note strong { font-size: 13px; color: #0F1B4C; }
+
+/* Kalender Akademik (prototype Figma kalender.html) */
+.figma-kal-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.figma-kal-nav-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid #D6DEEF; background: #FFFFFF; color: #1E3A8A; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.figma-kal-nav-btn:hover { border-color: #2F5B96; }
+.figma-kal-sumbang {
+  background: #FFFFFF; border: 1px solid #EAEEF7; border-radius: 16px; padding: 24px 26px;
+  box-shadow: 0 10px 30px rgba(15, 27, 76, 0.05); display: flex; flex-direction: column; gap: 14px;
+}
+.figma-kal-sumbang h2 { font-size: 18px; color: #0F1B4C; margin: 0; }
+.figma-kal-sumbang-note { font-size: 12.5px; color: #64748B; margin: 0; }
+.figma-kal-sumbang-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .figma-kal-sumbang-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .figma-kal-sumbang-grid { grid-template-columns: 1fr; } }
+.figma-kal-sumbang-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; }
+
+/* Linimasa Event (prototype Figma event-detail.html) */
+.figma-evd-timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .figma-evd-timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .figma-evd-timeline { grid-template-columns: 1fr 1fr; } }
+.figma-evd-timeline-card {
+  background: #FFFFFF; border: 1px solid #EAEEF7; border-radius: 14px; padding: 14px;
+  box-shadow: 0 10px 26px rgba(15, 27, 76, 0.06); display: flex; flex-direction: column; gap: 6px; min-height: 104px;
+}
+.figma-evd-timeline-card strong { font-size: 13.5px; color: #0F1B4C; line-height: 1.3; }
+.figma-evd-timeline-card span:last-child { font-size: 12px; color: #64748B; }
+.figma-evd-timeline-no {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #2F5B96, #1E3A8A); color: #FFFFFF; font-size: 12px; font-weight: 800;
+}
